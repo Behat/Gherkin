@@ -265,7 +265,7 @@ class TableNode implements Stringable, ArgumentInterface, IteratorAggregate
     {
         $values = [];
         foreach ($this->getRow($rowNum) as $column => $value) {
-            $values[] = $this->padRight(' ' . $value . ' ', $this->maxLineLength[$column] + 2);
+            $values[] = $this->padRight(' ' . $this->escapeCellValue((string) $value) . ' ', $this->maxLineLength[$column] + 2);
         }
 
         return sprintf('|%s|', implode('|', $values));
@@ -283,7 +283,7 @@ class TableNode implements Stringable, ArgumentInterface, IteratorAggregate
     {
         $values = [];
         foreach ($this->getRow($rowNum) as $column => $value) {
-            $value = $this->padRight(' ' . $value . ' ', $this->maxLineLength[$column] + 2);
+            $value = $this->padRight(' ' . $this->escapeCellValue((string) $value) . ' ', $this->maxLineLength[$column] + 2);
 
             $values[] = call_user_func($wrapper, $value, $column);
         }
@@ -361,6 +361,14 @@ class TableNode implements Stringable, ArgumentInterface, IteratorAggregate
 
             $this->table[$line] = $value;
         }
+    }
+
+    /**
+     * Escapes a cell value so that it can be written inside a Gherkin table row.
+     */
+    private function escapeCellValue(string $value): string
+    {
+        return strtr($value, ['\\' => '\\\\', '|' => '\\|', "\n" => '\\n']);
     }
 
     /**
