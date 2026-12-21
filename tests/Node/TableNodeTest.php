@@ -11,7 +11,13 @@
 namespace Tests\Behat\Gherkin\Node;
 
 use Behat\Gherkin\Exception\NodeException;
+use Behat\Gherkin\GherkinCompatibilityMode;
+use Behat\Gherkin\Keywords\ArrayKeywords;
+use Behat\Gherkin\Lexer;
+use Behat\Gherkin\Node\ScenarioNode;
 use Behat\Gherkin\Node\TableNode;
+use Behat\Gherkin\Parser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class TableNodeTest extends TestCase
@@ -271,6 +277,78 @@ class TableNodeTest extends TestCase
         | 2  | antono   | pa$sword |
         TABLE;
         $this->assertEquals($expected, $table->getTableAsString());
+    }
+
+    public function testGetTableAsStringEscapesSpecialCharacters(): void
+    {
+        $table = new TableNode([
+            ['name', 'value'],
+            ['a|b', 'c\d'],
+        ]);
+
+        $expected = <<<'TABLE'
+        | name | value |
+        | a\|b | c\\d  |
+        TABLE;
+        $this->assertEquals($expected, $table->getTableAsString());
+    }
+
+    public function testGetTableAsStringEscapesNewlines(): void
+    {
+        $table = new TableNode([
+            ['name', 'value'],
+            ["a\nb", 'c'],
+        ]);
+
+        $this->assertEquals("| name | value |\n| a\\nb | c     |", $table->getTableAsString());
+    }
+
+    #[DataProvider('compatibilityModesProvider')]
+    public function testGetTableAsStringCanBeParsedBackToTheSameCells(GherkinCompatibilityMode $mode): void
+    {
+        $table = new TableNode([
+            ['name', 'value'],
+            ['a|b', 'c\d'],
+            ['|', '\\'],
+            ['\|', 'x\\\\y'],
+        ]);
+
+        $lexer = new Lexer(new ArrayKeywords([
+            'en' => [
+                'feature' => 'Feature',
+                'background' => 'Background',
+                'scenario' => 'Scenario',
+                'scenario_outline' => 'Scenario Outline',
+                'examples' => 'Examples',
+                'given' => 'Given',
+                'when' => 'When',
+                'then' => 'Then',
+                'and' => 'And',
+                'but' => 'But',
+            ],
+        ]));
+        $lexer->setCompatibilityMode($mode);
+        $parser = new Parser($lexer);
+
+        $feature = $parser->parse("Feature: Escaping\n  Scenario: Table\n    Given a table:\n      "
+            . str_replace("\n", "\n      ", $table->getTableAsString()) . "\n");
+
+        $this->assertNotNull($feature);
+        $scenario = $feature->getExecutableChildren()[0];
+        $this->assertInstanceOf(ScenarioNode::class, $scenario);
+        $argument = $scenario->getSteps()[0]->getArguments()[0];
+        $this->assertInstanceOf(TableNode::class, $argument);
+        $this->assertSame($table->getRows(), $argument->getRows());
+    }
+
+    /**
+     * @return iterable<string, array{GherkinCompatibilityMode}>
+     */
+    public static function compatibilityModesProvider(): iterable
+    {
+        foreach (GherkinCompatibilityMode::cases() as $mode) {
+            yield $mode->value => [$mode];
+        }
     }
 
     public function testFromList(): void
