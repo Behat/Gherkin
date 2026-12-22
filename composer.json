@@ -21,7 +21,7 @@
     "require-dev": {
         "symfony/yaml": "^5.4 || ^6.4 || ^7.0",
         "phpunit/phpunit": "^10.5",
-        "cucumber/gherkin-monorepo": "dev-gherkin-v43.1.1",
+        "cucumber/gherkin-monorepo": "dev-gherkin-v43.1.2",
         "friendsofphp/php-cs-fixer": "^3.77",
         "phpstan/phpstan": "2.2.14",
         "phpstan/extension-installer": "^1",
@@ -57,16 +57,16 @@
             "type": "package",
             "package": {
                 "name": "cucumber/gherkin-monorepo",
-                "version": "dev-gherkin-v43.1.1",
+                "version": "dev-gherkin-v43.1.2",
                 "source": {
                     "type": "git",
                     "url": "https://github.com/cucumber/gherkin.git",
-                    "reference": "0a49edded55f26e27f5bb30b26e625dad7af1190"
+                    "reference": "7b84bb71b845461e0c4635c542ed54c508cbfffd"
                 },
                 "dist": {
                     "type": "zip",
-                    "url": "https://api.github.com/repos/cucumber/gherkin/zipball/0a49edded55f26e27f5bb30b26e625dad7af1190",
-                    "reference": "0a49edded55f26e27f5bb30b26e625dad7af1190"
+                    "url": "https://api.github.com/repos/cucumber/gherkin/zipball/7b84bb71b845461e0c4635c542ed54c508cbfffd",
+                    "reference": "7b84bb71b845461e0c4635c542ed54c508cbfffd"
                 }
             }
         }
